@@ -1,0 +1,18 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "strict": true,
+    "noEmit": true,
+    "composite": true,
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "resolveJsonModule": true,
+    "types": ["node"],
+    "lib": ["ES2022"]
+  },
+  "include": ["src/main", "src/platform", "src/preload", "src/shared", "electron.vite.config.ts", "build/release-notes.ts", "../../packages/protocol/src"],
+  // DOM-only (document, Vite ?url imports); typechecked by tsconfig.web.json.
+  "exclude": ["src/shared/fonts.ts"]
+}

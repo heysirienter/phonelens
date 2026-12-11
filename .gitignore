@@ -1,0 +1,25 @@
+# 依赖和构建产物
+node_modules/
+out/
+release/
+dist/
+
+# 手机页面构建产物（由 npm run build 生成）
+apps/desktop/resources/phone/
+
+# 本机缓存/日志/临时文件
+logs/
+.tmp/
+.eb-cache/
+.electron-cache/
+*.log
+
+# 便携版运行时数据
+portable.txt
+data/
+
+# 编辑器 / 系统
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

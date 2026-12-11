@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <title>手机取景台 · 大屏演示</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        overflow: hidden;
+        background: #000;
+        color: #fff;
+        font-family: 'Segoe UI', 'Microsoft YaHei', system-ui, sans-serif;
+        cursor: default;
+        -webkit-user-select: none;
+        user-select: none;
+      }
+      #stage {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        background: #000;
+      }
+      #overlay {
+        position: fixed;
+        inset: 0;
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        background: radial-gradient(circle at 50% 42%, #171522 0%, #000 68%);
+        text-align: center;
+        pointer-events: none;
+      }
+      #overlay.show {
+        display: flex;
+      }
+      #ov-title {
+        font-size: 34px;
+        font-weight: 600;
+        letter-spacing: 4px;
+        color: #e8e6ef;
+      }
+      #ov-hint {
+        font-size: 16px;
+        color: #9d99ab;
+      }
+      #hud {
+        position: fixed;
+        left: 50%;
+        bottom: 92px;
+        transform: translateX(-50%) translateY(8px);
+        max-width: 88vw;
+        padding: 8px 18px;
+        border-radius: 999px;
+        background: rgba(10, 10, 13, 0.78);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+        font-size: 14px;
+        line-height: 1.4;
+        color: #e8e6ef;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        opacity: 0;
+        transition: opacity 0.25s ease;
+        pointer-events: none;
+      }
+      #hud.show {
+        opacity: 1;
+      }
+      /* 触摸工具栏：希沃一体机没有键盘，所有操作都能用手指点。 */
+      #toolbar {
+        position: fixed;
+        left: 50%;
+        bottom: 22px;
+        transform: translateX(-50%);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 14px;
+        border-radius: 16px;
+        background: rgba(14, 13, 20, 0.82);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+        z-index: 10;
+      }
+      #toolbar[hidden] {
+        display: none;
+      }
+      #toolbar button {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-width: 64px;
+        height: 48px;
+        padding: 0 14px;
+        border-radius: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        background: rgba(255, 255, 255, 0.08);
+        color: #e8e6ef;
+        font-size: 16px;
+        font-family: inherit;
+        cursor: pointer;
+      }
+      #toolbar button:active {
+        background: rgba(255, 255, 255, 0.22);
+      }
+      #toolbar button.on {
+        background: rgba(138, 92, 243, 0.55);
+        border-color: rgba(155, 116, 247, 0.9);
+      }
+      #toolbar button.exit {
+        background: rgba(240, 106, 126, 0.18);
+        border-color: rgba(240, 106, 126, 0.55);
+        color: #ffd7de;
+      }
+      #toolbar .sep {
+        width: 1px;
+        height: 28px;
+        background: rgba(255, 255, 255, 0.14);
+      }
+      /* 右上角常驻的退出按钮：即使底部工具栏没显示出来，也一定能退出大屏。 */
+      #exit-corner {
+        position: fixed;
+        top: 18px;
+        right: 18px;
+        z-index: 20;
+        height: 52px;
+        padding: 0 20px;
+        border-radius: 12px;
+        border: 1px solid rgba(240, 106, 126, 0.6);
+        background: rgba(40, 12, 20, 0.75);
+        color: #ffd7de;
+        font-family: inherit;
+        font-size: 17px;
+        cursor: pointer;
+      }
+      #exit-corner:active {
+        background: rgba(240, 106, 126, 0.45);
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="stage"></canvas>
+    <button id="exit-corner" title="退出大屏">✕ 退出大屏</button>
+    <div id="overlay">
+      <div id="ov-title">手机取景台</div>
+      <div id="ov-hint">正在等待手机画面…</div>
+    </div>
+    <div id="hud"></div>
+    <div id="toolbar">
+      <button id="btn-exit" class="exit" title="退出大屏">退出大屏</button>
+      <button id="btn-freeze" title="定格画面或恢复画面"><span>定格画面</span></button>
+      <div class="sep"></div>
+      <button id="btn-zoom-out" title="缩小画面">缩小</button>
+      <button id="btn-reset" title="恢复原始大小">原始大小</button>
+      <button id="btn-zoom-in" title="放大画面">放大</button>
+      <div class="sep"></div>
+      <button id="btn-shot" title="截图并保存">截图</button>
+    </div>
+    <script type="module" src="./engine.ts"></script>
+  </body>
+</html>

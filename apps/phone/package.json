@@ -1,0 +1,16 @@
+{
+  "name": "@omnicam/phone",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@omnicam/protocol": "*",
+    "typescript": "^7.0.2",
+    "vite": "^7.3.7"
+  }
+}

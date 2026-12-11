@@ -1,0 +1,50 @@
+appId: com.phonelens.classroom
+productName: PhoneLens
+copyright: Copyright © 2026 手机取景台（基于 MIT 许可的 OmniCam）
+directories:
+  output: release
+  buildResources: build
+files:
+  - out/**
+  - package.json
+extraResources:
+  - from: resources/phone
+    to: phone
+  - from: resources/icons
+    to: icons
+extraFiles:
+  - from: resources/README-zh.txt
+    to: README-zh.txt
+  - from: resources/LICENSE.txt
+    to: LICENSE.txt
+  - from: resources/LICENSE-OmniCam-MIT.txt
+    to: LICENSE-OmniCam-MIT.txt
+  - from: resources/THIRD-PARTY-NOTICES.txt
+    to: THIRD-PARTY-NOTICES.txt
+asar: true
+afterSign: build/after-sign.js
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+  icon: resources/icons/icon.ico
+  requestedExecutionLevel: asInvoker
+  legalTrademarks: PhoneLens
+  signExecutable: false
+nsis:
+  oneClick: false
+  perMachine: true
+  allowElevation: true
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  menuCategory: 手机取景台
+  shortcutName: 手机取景台
+  uninstallDisplayName: 手机取景台
+  installerLanguages:
+    - zh_CN
+  displayLanguageSelector: false
+  include: build/installer.nsh
+  runAfterFinish: true
+  deleteAppDataOnUninstall: false
+  artifactName: PhoneLens-Setup-${version}.${ext}

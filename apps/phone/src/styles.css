@@ -1,0 +1,128 @@
+:root {
+  --bg: #0a0a0d;
+  --fg: #e8e6ef;
+  --dim: #9d99ab;
+  --accent: #8a5cf3;
+  --accent-soft: #ccb6fe;
+  --live: #a78bfa;
+  --warn: #e9b35a;
+  --danger: #f06a7e;
+  --glass: rgba(12, 11, 16, 0.62);
+  --font: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --mono: 'Geist Mono', ui-monospace, Menlo, monospace;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg); font: 15px/1.45 var(--font); overscroll-behavior: none; }
+#app { position: fixed; inset: 0; overflow: hidden; }
+#preview { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #000; }
+#preview.mirror { transform: scaleX(-1); }
+
+.overlay { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px;
+  padding: 24px; text-align: center; background: radial-gradient(80% 50% at 50% 0%, rgba(138, 92, 243, 0.22), transparent 70%), var(--bg); }
+.overlay[hidden] { display: none; }
+.brand .marks { display: flex; align-items: center; justify-content: center; gap: 6px; margin-bottom: 6px; }
+.brand .mark { width: 72px; height: 72px; }
+.brand .plus { color: var(--dim); font-size: 22px; font-weight: 300; }
+/* Camera: the OmniCam mark. Microphone only: the mic mark. Both: the two with a plus. */
+.brand[data-mode='camera'] :is(.plus, .mark.mic), .brand[data-mode='mic'] :is(.plus, .mark.cam) { display: none; }
+.brand h1 { margin: 0 0 6px; font-size: 26px; font-weight: 600; letter-spacing: -0.02em; }
+.brand .sub { margin: 0; color: var(--dim); max-width: 30ch; font-size: 15px; }
+.msg { color: var(--dim); min-height: 1.4em; max-width: 34ch; font-size: 14px; white-space: pre-line; }
+.msg.error { color: #ffb9c4; }
+
+button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; }
+button.primary { border-radius: 14px; background: var(--accent); color: #fff; font-size: 17px; font-weight: 600; padding: 16px 32px; min-width: 220px; box-shadow: 0 8px 24px rgba(138, 92, 243, 0.35); }
+button.primary:active { filter: brightness(0.9); }
+button:disabled { opacity: 0.5; }
+
+.hud { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between;
+  padding: calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 14px); pointer-events: none; }
+.hud[hidden] { display: none; }
+.hud > * { pointer-events: auto; }
+.livebar { position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--live); opacity: 0; transition: opacity 0.3s; pointer-events: none; }
+.livebar.on { opacity: 1; }
+.statusbar { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.pill { display: inline-flex; align-items: center; gap: 7px; background: var(--glass); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  border-radius: 999px; padding: 7px 12px; font-size: 12.5px; font-weight: 600; }
+.pill i { width: 7px; height: 7px; border-radius: 50%; background: var(--dim); }
+.pill.live { color: var(--accent-soft); }
+.pill.live i { background: var(--live); box-shadow: 0 0 0 3px rgba(167, 139, 250, 0.25); }
+.pill.warn i { background: var(--warn); }
+.pill.bad i { background: var(--danger); }
+.pill.dim { color: var(--dim); font-weight: 500; font-family: var(--mono); }
+.pill.dim:empty { display: none; }
+
+.controls { display: flex; align-items: center; justify-content: center; gap: 22px; }
+button.round { width: 60px; height: 60px; border-radius: 50%; background: var(--glass); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  color: var(--fg); display: grid; place-items: center; }
+button.round svg { width: 26px; height: 26px; }
+button.round.stop { width: 74px; height: 74px; background: #fff; color: #0a0a0d; }
+button.round.on { background: var(--accent); color: #fff; }
+button.round:active { filter: brightness(0.85); }
+button[hidden], .select[hidden] { display: none; }
+.zoom { display: flex; gap: 6px; padding: 4px; border-radius: 999px; background: var(--glass); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+.zoom[hidden] { display: none; }
+.zoom button { min-width: 38px; height: 38px; border-radius: 999px; background: transparent; color: var(--fg); font-size: 13px; font-weight: 600; }
+.zoom button.on { background: rgba(255, 255, 255, 0.9); color: #0a0a0d; }
+.bottom { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.selects { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+/* No video behind them in microphone-only mode: outline the pickers like the start screen's. */
+.miconly:not([hidden]) ~ .hud .select { border: 1px solid rgba(204, 182, 254, 0.25); }
+.select { appearance: none; -webkit-appearance: none; border: 0; border-radius: 999px; background: var(--glass); color: var(--fg); padding: 9px 16px;
+  font: 600 13px var(--font); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); text-align: center; }
+.hint { text-align: center; color: var(--dim); font-size: 12px; margin: 0; }
+/* A problem to act on: readable over the video, not the quiet footnote it replaces. */
+.hint.warn { color: var(--fg); font-size: 14px; font-weight: 600; line-height: 1.4; padding: 10px 14px; border-radius: 14px; max-width: 340px;
+  background: rgba(240, 106, 126, 0.85); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+.overlay .select { border: 1px solid rgba(204, 182, 254, 0.25); padding: 11px 20px; font-size: 14px; }
+
+.miconly { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; gap: 10px;
+  padding-top: calc(env(safe-area-inset-top) + 15vh); /* above the centred Stop button, held upright or sideways */
+  background: radial-gradient(80% 50% at 50% 0%, rgba(138, 92, 243, 0.22), transparent 70%), var(--bg); color: var(--accent-soft); }
+.miconly[hidden] { display: none; }
+.miconly .mark { width: 72px; height: 72px; }
+.miconly p { margin: 0; color: var(--dim); font-size: 14px; }
+
+.screenlight { position: absolute; inset: 0; z-index: 10; background: #fff; display: flex; align-items: flex-end; justify-content: center; padding: 0 24px calc(28px + env(safe-area-inset-bottom)); }
+.screenlight[hidden] { display: none; }
+.screenlight p { margin: 0; color: #999; font-size: 13px; text-align: center; }
+
+/* 文字按钮（“对焦”）：圆形按钮里放两个字，手指好点。 */
+button.round.text { font-size: 15px; font-weight: 700; letter-spacing: 0.5px; }
+
+/* 课堂版布局：竖屏时按钮在顶部，横屏时按钮在左侧，中间留给画面。 */
+@media (orientation: portrait) {
+  .hud { justify-content: flex-start; gap: 10px; }
+  .statusbar { order: 1; }
+  .controls { order: 2; }
+  .bottom { order: 3; margin-top: auto; }
+}
+
+@media (orientation: landscape) {
+  .hud { display: block; padding: 0; }
+  .statusbar {
+    position: absolute;
+    top: calc(env(safe-area-inset-top) + 12px);
+    left: 50%;
+    transform: translateX(-50%);
+    max-width: 70vw;
+  }
+  .controls {
+    position: absolute;
+    left: calc(env(safe-area-inset-left) + 14px);
+    top: 50%;
+    transform: translateY(-50%);
+    flex-direction: column;
+    gap: 14px;
+  }
+  .bottom {
+    position: absolute;
+    right: calc(env(safe-area-inset-right) + 14px);
+    bottom: calc(env(safe-area-inset-bottom) + 14px);
+    align-items: flex-end;
+  }
+  .selects { flex-direction: column; align-items: flex-end; flex-wrap: nowrap; }
+  .hint { display: none; }
+  button.round, button.round.stop { width: 58px; height: 58px; }
+}
+

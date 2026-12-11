@@ -1,0 +1,24 @@
+{
+  "name": "phonelens-classroom",
+  "version": "1.0.0",
+  "private": true,
+  "description": "手机取景台：手机零安装，把摄像头画面投到 Windows 教室大屏",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "npm run build -w @omnicam/phone && npm run dev -w @omnicam/desktop",
+    "build": "npm run build -w @omnicam/phone && npm run build -w @omnicam/desktop",
+    "dist": "npm run build -w @omnicam/phone && npm run dist -w @omnicam/desktop",
+    "dist:linux": "npm run build -w @omnicam/phone && npm run dist:linux -w @omnicam/desktop",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "native:build": "npm run build -w @omnicam/vcam-native",
+    "native:register": "npm run register -w @omnicam/vcam-native",
+    "native:unregister": "npm run unregister -w @omnicam/vcam-native"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

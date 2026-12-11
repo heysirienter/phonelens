@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <meta name="theme-color" content="#0a0a0d" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="手机取景台" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <title>手机取景台</title>
+    <link rel="stylesheet" href="./src/styles.css" />
+  </head>
+  <body>
+    <!-- 本页是手机端的取景页面：打开后点一次“开始投屏”，画面就会送到电脑大屏。 -->
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <symbol id="mic-mark" viewBox="0 0 100 100">
+        <g fill="none" stroke="#ccb6fe" stroke-linecap="round">
+          <rect x="33" y="28" width="22" height="40" rx="11" stroke-width="8.6" />
+          <path d="M 22 56 A 22 22 0 0 0 66 56" stroke-width="6" />
+          <path d="M 44 78 V 90" stroke-width="6" />
+          <path d="M 59.66 20.83 A 38.5 38.5 0 0 1 80.18 42.83" stroke-width="6" />
+          <path d="M 64.54 9.87 A 50.5 50.5 0 0 1 91.45 38.73" stroke-width="6" />
+        </g>
+      </symbol>
+    </svg>
+    <div id="app">
+      <video id="preview" autoplay playsinline muted></video>
+      <div id="miconly" class="miconly" hidden>
+        <svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><use href="#mic-mark" /></svg>
+        <p>正在发送手机声音</p>
+      </div>
+
+      <!-- 开始页：手机还没开始投屏时显示。 -->
+      <div id="overlay" class="overlay">
+        <div id="brand" class="brand" data-mode="camera">
+          <div class="marks">
+            <svg class="mark cam" viewBox="0 0 100 100" aria-hidden="true">
+              <g fill="none" stroke="#ccb6fe" stroke-linecap="round">
+                <circle cx="44" cy="56" r="26" stroke-width="8.6" />
+                <path d="M 59.66 20.83 A 38.5 38.5 0 0 1 80.18 42.83" stroke-width="6" />
+                <path d="M 64.54 9.87 A 50.5 50.5 0 0 1 91.45 38.73" stroke-width="6" />
+              </g>
+              <circle cx="44" cy="56" r="7.2" fill="#ccb6fe" />
+            </svg>
+            <span class="plus" aria-hidden="true">+</span>
+            <svg class="mark mic" viewBox="0 0 100 100" aria-hidden="true"><use href="#mic-mark" /></svg>
+          </div>
+          <h1>手机取景台</h1>
+          <p id="sub" class="sub">这台手机会把后置摄像头画面送到电脑。点下面的按钮开始。（1.0.0）</p>
+        </div>
+        <select id="mode" class="select" title="发送内容" hidden>
+          <option value="camera" selected>摄像头</option>
+          <option value="both">摄像头和麦克风</option>
+          <option value="mic">只发送声音</option>
+        </select>
+        <button id="start" class="primary">开始投屏</button>
+        <p id="overlay-msg" class="msg"></p>
+      </div>
+
+      <!-- 投屏中：按钮放在屏幕边缘，中间留给画面。 -->
+      <div id="hud" class="hud" hidden>
+        <div id="livebar" class="livebar"></div>
+        <div class="statusbar">
+          <span id="status" class="pill"><i></i><span id="status-text">正在连接电脑…</span></span>
+          <span id="trackinfo" class="pill dim"></span>
+        </div>
+        <div class="controls">
+          <button id="torch" class="round" title="打开或关闭手电筒" aria-label="打开或关闭手电筒" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6c0 2-2 2-2 4v10a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V10c0-2-2-2-2-4V2h12z" /><line x1="6" y1="6" x2="18" y2="6" /></svg>
+          </button>
+          <button id="refocus" class="round text" title="画面模糊时，点这里重新对焦" aria-label="重新对焦">对焦</button>
+          <button id="stop" class="round stop" title="停止投屏" aria-label="停止投屏">
+            <svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2" /></svg>
+          </button>
+          <button id="flip" class="round" title="切换前置/后置摄像头" aria-label="切换前置/后置摄像头">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 19H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5" /><path d="M13 5h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-5" /><circle cx="12" cy="12" r="3" /><path d="m18 22-3-3 3-3" /><path d="m6 2 3 3-3 3" /></svg>
+          </button>
+        </div>
+        <div class="bottom">
+          <div id="zoom" class="zoom" role="group" aria-label="变焦" hidden></div>
+          <div class="selects">
+            <select id="mode-live" class="select" title="发送内容" hidden>
+              <option value="camera" selected>摄像头</option>
+              <option value="both">摄像头和麦克风</option>
+              <option value="mic">只发送声音</option>
+            </select>
+            <select id="res" class="select" title="清晰度">
+              <option value="720p" selected>720p（更稳定）</option>
+              <option value="1080p">1080p（更清晰）</option>
+              <option value="480p">480p（更省电）</option>
+            </select>
+          </div>
+          <p id="hint" class="hint" aria-live="polite">投屏期间请保持本页面在前台、手机屏幕常亮；锁屏或切到其他应用会暂停画面。</p>
+        </div>
+      </div>
+      <!-- 前置摄像头没有手电筒时，用白屏补光。 -->
+      <div id="screenlight" class="screenlight" hidden><p>屏幕已调亮，用于补光；点一下关闭</p></div>
+    </div>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>
